@@ -1,4 +1,4 @@
-export const assessmentVersion = "2.0";
+export const assessmentVersion = "2.1";
 export const questions = [
   {
     "id": "q1_adoption",
@@ -51,14 +51,14 @@ export const questions = [
       },
       {
         "id": "D",
-        "text": "AI routinely plans and executes multiple steps, checks results, investigates failures, and iterates within agreed boundaries before presenting work for review."
+        "text": "For suitable work, agents routinely run multi-step tasks with limited supervision, recover from routine failures or escalate them, and hand back a reviewable change with evidence."
       },
       {
         "id": "U",
         "text": "I don't know / I cannot verify this for the selected scope."
       }
     ],
-    "helper": "Examples include implementing a small change, investigating a defect, or preparing a tested refactor. Completing a task does not mean merging or deploying without human approval.",
+    "helper": "Think of a tested refactor, a background agent taking a ticket through to a pull request, or an agent preparing a CI fix. Look at what the agent can finish and when an engineer has to step in.",
     "recommendation": "Select a bounded task that AI can execute through several steps. Define the expected result and checks, then review the completed work and where intervention was needed.",
     "owner": "Engineers using the workflows and repository maintainers"
   },
@@ -113,14 +113,14 @@ export const questions = [
       },
       {
         "id": "D",
-        "text": "This context is versioned, maintained by identified owners, and connected to repeatable workflows; outdated or missing context is corrected as part of delivery work."
+        "text": "Shared instructions, reusable skills, and tool configurations are versioned and owned. Teams test updates in representative workflows before rolling them out."
       },
       {
         "id": "U",
         "text": "I don't know / I cannot verify this for the selected scope."
       }
     ],
-    "helper": "Context includes requirements, repository conventions, architecture constraints, and reliable instructions for building and checking the software.",
+    "helper": "Include repository instructions, approved tools and integrations, and reliable build and test commands. Judge what the agent can actually access during a run.",
     "recommendation": "Maintain project instructions, constraints, and build and test commands alongside the code. Assign someone to keep that context accurate.",
     "owner": "Engineers using the workflows and repository maintainers"
   },
@@ -158,7 +158,7 @@ export const questions = [
   {
     "id": "q6_learning",
     "number": 6,
-    "text": "What changes after an AI workflow produces a poor result?",
+    "text": "How do teams detect and respond to regressions in their AI workflows?",
     "dimension": "Reliability and control",
     "options": [
       {
@@ -171,19 +171,19 @@ export const questions = [
       },
       {
         "id": "C",
-        "text": "Teams update shared instructions, context, or checks so the same lesson benefits later tasks."
+        "text": "Teams turn representative failures into repeatable checks and run them before changing a model, agent tool, or shared instruction."
       },
       {
         "id": "D",
-        "text": "Teams examine recurring failures, improve task boundaries and recovery steps, and check that the changes reduce recurrence across relevant workflows."
+        "text": "Teams run regular evaluations on real task types and stage significant changes. They monitor quality and intervention rates after rollout and can revert when results degrade."
       },
       {
         "id": "U",
         "text": "I don't know / I cannot verify this for the selected scope."
       }
     ],
-    "helper": "Assess your established response to failures. If no failure occurred in the last 30 days, use a documented example that still reflects current practice; do not assume the strongest answer because nothing went wrong.",
-    "recommendation": "Turn a recent failure into an improvement to shared instructions, checks, or recovery steps. Verify that the change helps on the next relevant task.",
+    "helper": "A model, agent runtime, connected tool, or instruction update can change how the same task behaves. Use a recent failure or rollout as evidence of what your teams do today.",
+    "recommendation": "Turn a recent failure into a repeatable evaluation. Run it against the current version and a proposed upgrade before rolling out the change.",
     "owner": "Engineers responsible for quality, tests, and delivery workflows"
   },
   {
@@ -237,14 +237,14 @@ export const questions = [
       },
       {
         "id": "D",
-        "text": "These controls are applied consistently, adjusted to task risk, and checked in practice; actions can be traced and exceptions have an accountable owner."
+        "text": "Agents use scoped credentials and isolated execution where needed. Tool calls and approval decisions are traceable, and teams periodically test that they can stop the agent and recover."
       },
       {
         "id": "U",
         "text": "I don't know / I cannot verify this for the selected scope."
       }
     ],
-    "helper": "Consider source code, credentials, external services, merge rights, and deployment rights where relevant. Greater autonomy is appropriate only when the task and controls support it.",
+    "helper": "Consider what an agent can read, write, execute, or send to connected systems. Include agents that run in the background or in CI, and identify which actions require human approval.",
     "recommendation": "Define the workflow's access permissions, human approval points, and stop or recovery steps. Check that these controls work in practice.",
     "owner": "Engineering/platform owners and security colleagues where relevant"
   },
@@ -306,8 +306,8 @@ export const questions = [
         "text": "I don't know / I cannot verify this for the selected scope."
       }
     ],
-    "helper": "Useful measures include lead time, review effort, rework, defects, and cost per accepted change. Token volume, generated code, and license counts alone do not demonstrate value.",
-    "recommendation": "3",
+    "helper": "Compare similar work. Include time to an accepted change, model and tool spend across retries, human review, rework, and defects found after release.",
+    "recommendation": "Baseline one recurring task type. Track lead time, review and rework, escaped defects, and the combined human and AI cost per accepted change.",
     "owner": "Engineering and delivery leaders, with finance input for costs"
   }
 ];

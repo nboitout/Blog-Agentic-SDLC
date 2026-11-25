@@ -1,6 +1,6 @@
 <script setup>
-import { computed, reactive, ref, watch, nextTick } from 'vue'
-import { questions, profiles, scopes, priorities, title, unknownExplanation, limitedExplanation } from './engineering-assessment/data.mjs'
+import { computed, reactive, ref, watch, nextTick, onMounted } from 'vue'
+import { assessmentVersion, questions, profiles, scopes, priorities, title, unknownExplanation, limitedExplanation } from './engineering-assessment/data.mjs'
 import { assess, copyResults, requirementText } from './engineering-assessment/scoring.mjs'
 const answers = reactive({})
 const scope = ref(''), scopeName = ref(''), priority = ref(''), customPriority = ref(''), workflow = ref('')
@@ -11,6 +11,31 @@ const chosenPriority = computed(() => priority.value === 'Another priority' ? cu
 const profile = computed(() => result.value?.status === 'complete' ? profiles[result.value.profile - 1] : null)
 const copiedText = computed(() => result.value ? copyResults({ result: result.value, answers, scope: scope.value, scopeName: scopeName.value, priority: chosenPriority.value, workflow: workflow.value, date: generatedDate.value }) : '')
 const question = id => questions.find(q => q.id === id)
+
+const analyticsUrl = 'https://www.agentic-sdlc.it/api/executive-assessment-events'
+let viewId
+let revision = 0
+let lastResult
+
+async function track(event, fields = {}) {
+  if (!viewId) return
+  const body = JSON.stringify({ event, viewId, version: assessmentVersion, ...fields })
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(analyticsUrl, { method: 'POST', credentials: 'omit', keepalive: true, body })
+      if (response.ok || response.status < 500) return
+    } catch {
+      // Results remain available when analytics is blocked or offline.
+    }
+  }
+}
+
+onMounted(() => {
+  if (!import.meta.env.PROD || !globalThis.crypto?.randomUUID) return
+  viewId = globalThis.crypto.randomUUID()
+  void track('opened')
+})
+
 watch([answers, scope, scopeName], () => { result.value = null; copied.value = false; fallback.value = false; errors.value = [] })
 watch([priority, customPriority, workflow], () => { copied.value = false })
 async function submit() {
@@ -23,6 +48,11 @@ async function submit() {
     return
   }
   errors.value = []; result.value = next; generatedDate.value = new Date().toLocaleDateString()
+  const score = next.total ?? null
+  if (score !== lastResult) {
+    lastResult = score
+    void track('completed', { score, revision: ++revision })
+  }
   await nextTick(); resultHeading.value?.focus()
 }
 async function copy() {
@@ -49,6 +79,7 @@ function focusField(id) { document.getElementById(id)?.querySelector('input')?.f
       <p>Answer for the last 30 days. Describe normal practice across the scope you select, rather than your strongest pilot or your future ambition.</p>
       <p>Choose the highest statement that is consistently true. If you cannot verify an answer, select “I don't know.”</p>
       <aside class="definition"><strong>AI-first delivery</strong> means considering AI execution at the start of suitable tasks, then defining the work, providing context, supervising execution, and reviewing results. Engineers remain accountable for what is delivered.</aside>
+      <p class="helper">Site analytics record opens, completions, and the overall score when available. Individual answers and anything you type stay on this page.</p>
     </header>
     <details class="method">
       <summary>How this assessment works</summary>
@@ -56,7 +87,8 @@ function focusField(id) { document.getElementById(id)?.querySelector('input')?.f
       <p>Ten equally weighted questions produce a maximum score of 30. “I don't know” counts toward completion but does not receive points. An overall score and profile require all ten answers to be known; a dimension is shown only when all its answers are known.</p>
       <p>Score bands: 0–7 AI exploration; 8–15 Local acceleration; 16–23 Managed agentic delivery; 24–30 AI-native delivery.</p>
       <p>Managed agentic delivery also requires at least the third statement for adoption (Q1), delegation (Q2), verification (Q5), ownership (Q7), and controls (Q8). AI-native delivery requires at least the third statement on every question and the fourth statement on adoption (Q1), delegation (Q2), and workflow (Q3). The score band and these minimum practices must both be met.</p>
-      <p>Version 2.0 uses a 0–30 scale. Scores are not comparable with the previous 10–40 assessment.</p>
+      <p>Version {{ assessmentVersion }} uses a 0–30 scale. Use the version shown on copied results when comparing assessments because question wording changes between versions.</p>
+      <p>Further reading on the practices covered in this assessment. <a href="https://architecture.digital.gov.au/standard/software-engineering-standard">Australian Government software engineering standard</a> · <a href="https://genai.owasp.org/top-10-for-agentic-applications-2026/">OWASP Top 10 for Agentic Applications</a> · <a href="https://dora.dev/research/2025/dora-report/">DORA research on AI-assisted software development</a></p>
     </details>
     <form @submit.prevent="submit" novalidate>
       <fieldset id="assessment-scope" class="card">
@@ -84,7 +116,7 @@ function focusField(id) { document.getElementById(id)?.querySelector('input')?.f
       </section>
       <div v-if="errors.length" class="error" role="alert"><h2 ref="errorHeading" tabindex="-1">Please complete the missing fields</h2><ul><li v-for="error in errors" :key="error.id"><a :href="'#' + error.id" @click.prevent="focusField(error.id)">{{ error.text }}</a></li></ul></div>
       <div class="actions"><button type="submit" class="primary">See my results</button><button type="button" @click="reset">Start again</button></div>
-      <p class="helper">Your answers stay in this page. No account or contact information is required.</p>
+      <p class="helper">No account or contact information is required.</p>
     </form>
     <section v-if="result" class="results" aria-labelledby="result-title">
       <h2 id="result-title" ref="resultHeading" tabindex="-1">{{ profile ? 'Your engineering delivery profile' : 'Assessment complete — visibility gaps' }}</h2>

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { assess, candidateLevel, copyResults } from '../docs/.vitepress/theme/components/engineering-assessment/scoring.mjs'
-import { questions } from '../docs/.vitepress/theme/components/engineering-assessment/data.mjs'
+import { assessmentVersion, questions } from '../docs/.vitepress/theme/components/engineering-assessment/data.mjs'
 const answers = (base, changes = {}) => Object.fromEntries(questions.map(q => [q.id, changes[q.number] ?? base]))
 const run = (base, changes) => assess(answers(base, changes), 'team')
 for (const [name, base, changes, total, profile] of [
@@ -30,7 +30,12 @@ test('requirements and recommendation priorities are deterministic', () => {
 test('copy uses final profile, unknown labels, all selected answers and optional text', () => {
  const a=answers('D',{7:'B'}), result=assess(a,'team')
  const text=copyResults({result,answers:a,scope:'team',scopeName:'<Payments>',priority:'Custom priority',workflow:'Test a change',date:'21/09/2026'})
- assert.match(text,/Profile: Local acceleration/); assert.match(text,/28 \/ 30/); assert.match(text,/Assessment version: 2.0/); assert.match(text,/<Payments>/); assert.match(text,/Custom priority/); assert.match(text,/Q10\./); assert.match(text,/Unmet profile requirements/)
+ assert.match(text,/Profile: Local acceleration/); assert.match(text,/28 \/ 30/); assert.ok(text.includes(`Assessment version: ${assessmentVersion}`)); assert.match(text,/<Payments>/); assert.match(text,/Custom priority/); assert.match(text,/Q10\./); assert.match(text,/Unmet profile requirements/)
  const unknown=copyResults({result:run('U'),answers:answers('U'),scope:'team',date:'today'})
  assert.match(unknown,/visibility gaps/); assert.match(unknown,/Not enough information/); assert.doesNotMatch(unknown,/Self-assessment score:|Profile:/)
+})
+test('business impact can produce an actionable recommendation', () => {
+ const result = run('D', { 10: 'A' })
+ assert.deepEqual(result.recommendationIds, ['q10_impact'])
+ assert.match(copyResults({ result, answers: answers('D', { 10: 'A' }), scope: 'team' }), /cost per accepted change/)
 })
