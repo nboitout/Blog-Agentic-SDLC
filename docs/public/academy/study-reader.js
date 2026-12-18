@@ -71,8 +71,8 @@
   var reader = element('main', 'study-reader');
   reader.hidden = true;
   var header = element('nav', 'reader-header');
-  header.setAttribute('aria-label', local("Study map navigation", "Navigation du plan de révision", "Navigarea planului de studiu"));
-  var academy = element('a', '', local("← Academy", "← Académie", "← Academie"));
+  header.setAttribute('aria-label', local("Study map navigation", "Navigation dans le plan de révision", "Navigare în planul de studiu"));
+  var academy = element('a', '', local("← Academy", "← Académie", "← Academia"));
   academy.href = lang === 'en' ? './' : '../' + lang + '/academy/';
   var back = button(local("← All domains", "← Tous les domaines", "← Toate domeniile"), function () {
     navigate(route.kind === 'topic' ? route.topic.domain : '');
@@ -91,9 +91,9 @@
   var search = element('input', 'reader-search');
   search.id = 'reader-search';
   search.type = 'search';
-  search.placeholder = local("Search topics, tools, or concepts", "Rechercher un sujet, outil ou concept", "Caută subiecte, instrumente sau concepte");
+  search.placeholder = local("Search topics, tools, or concepts", "Rechercher un sujet, un outil ou un concept", "Caută subiecte, instrumente sau concepte");
   searchLabel.htmlFor = search.id;
-  var continueButton = button(local("Continue reviewing →", "Poursuivre la révision →", "Continuă recapitularea →"), function () {
+  var continueButton = button(local("Continue reviewing →", "Poursuivre les révisions →", "Continuă recapitularea →"), function () {
     var last;
     try { last = localStorage.getItem(lastKey); } catch (_) {}
     var candidate = topics.find(function (topic) { return topic.code === last && !reviewed(topic); });
@@ -124,10 +124,10 @@
   }, 'reader-button reader-primary reader-review');
   var pageNav = element('nav', 'reader-topic-nav');
   pageNav.setAttribute('aria-label', local("Topic navigation", "Navigation entre les sujets", "Navigare între subiecte"));
-  var previous = button(local("← Previous topic", "← Sujet précédent", "← Subiectul anterior"), function () {
+  var previous = button(local("← Previous topic", "← Sujet précédent", "← Subiectul precedent"), function () {
     openTopic(topics[topics.indexOf(route.topic) - 1]);
   });
-  var next = button(local("Next topic →", "Sujet suivant →", "Subiectul următor →"), function () {
+  var next = button(local("Next topic →", "Sujet suivant →", "Următorul subiect →"), function () {
     var index = topics.indexOf(route.topic);
     if (index < topics.length - 1) openTopic(topics[index + 1]);
     else navigate('');
@@ -142,7 +142,7 @@
     var total = count(topics);
     progressText.textContent = total + local(" of ", " sur ", " din ") + topics.length + local(" topics reviewed", " sujets révisés", " subiecte recapitulate");
     progress.value = total;
-    continueButton.textContent = total === topics.length ? local("Review again →", "Réviser à nouveau →", "Reia recapitularea →") : local("Continue reviewing →", "Poursuivre la révision →", "Continuă recapitularea →");
+    continueButton.textContent = total === topics.length ? local("Review again →", "Réviser à nouveau →", "Reia recapitularea →") : local("Continue reviewing →", "Poursuivre les révisions →", "Continuă recapitularea →");
     if (route.kind === 'topic') {
       var done = reviewed(route.topic);
       reviewButton.textContent = done ? local("✓ Reviewed — mark as unreviewed", "✓ Révisé · annuler", "✓ Recapitulat · anulează") : local("Mark as reviewed", "Marquer comme révisé", "Marchează ca recapitulat");
@@ -209,7 +209,7 @@
       currentTopic = route.topic;
       topicPane.append(currentTopic.sheet);
       previous.disabled = topics.indexOf(currentTopic) === 0;
-      next.textContent = topics.indexOf(currentTopic) === topics.length - 1 ? local("Back to overview →", "Retour au sommaire →", "Înapoi la cuprins →") : local("Next topic →", "Sujet suivant →", "Subiectul următor →");
+      next.textContent = topics.indexOf(currentTopic) === topics.length - 1 ? local("Back to overview →", "Retour au sommaire →", "Înapoi la cuprins →") : local("Next topic →", "Sujet suivant →", "Următorul subiect →");
       try { localStorage.setItem(lastKey, currentTopic.code); } catch (_) {}
     }
     renderList();
