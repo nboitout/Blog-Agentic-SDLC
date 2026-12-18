@@ -109,29 +109,36 @@ function accentVar(mod: AcademyModule) {
 /** "7 domains · 30 subdomains" / "13 slides" — the size of the thing. */
 function metricsLine(mod: AcademyModule) {
   const parts: string[] = []
-  if (mod.metrics.domains) parts.push(`${mod.metrics.domains} domains`)
-  if (mod.metrics.subdomains) parts.push(`${mod.metrics.subdomains} subdomains`)
-  if (mod.metrics.slides) parts.push(`${mod.metrics.slides} slides`)
+  if (mod.metrics.domains) parts.push(`${mod.metrics.domains} ${t('domains')}`)
+  if (mod.metrics.subdomains) parts.push(`${mod.metrics.subdomains} ${t('subdomains')}`)
+  if (mod.metrics.slides) parts.push(`${mod.metrics.slides} ${t('slides')}`)
   return parts.join(' · ')
 }
 
 function cta(mod: AcademyModule) {
   return mod.kind === 'map' ? 'Open study map' : 'View slides'
 }
+import dictionary from './modules-copy.json'
+const props = withDefaults(defineProps<{language?: 'en' | 'fr' | 'ro'}>(), { language: 'en' })
+function t(value: string) {
+  const values: Record<string, string> = props.language === 'en' ? {} : dictionary[props.language]
+  return values[value] ?? value
+}
 </script>
 
 <template>
   <div class="academy-board">
+    <nav class="language-switch" aria-label="EN / FR / RO"><a v-for="code in ['en','fr','ro']" :key="code" :lang="code" :aria-current="code === props.language ? 'page' : undefined" :href="withBase(code === 'en' ? '/academy/' : '/' + code + '/academy/')">{{ code.toUpperCase() }}</a></nav>
     <div class="academy-mobile-filter">
-      <label for="academy-level">Exam tier</label>
+      <label for="academy-level">{{ t("Exam tier") }}</label>
       <select id="academy-level" :value="activeLevel" @change="selectLevel">
         <option v-for="f in filters" :key="f.id" :value="f.id">
-          {{ f.label }} ({{ f.count }})
+          {{ t(f.label) }} ({{ f.count }})
         </option>
       </select>
     </div>
 
-    <div class="academy-filter" role="group" aria-label="Filter modules by exam tier">
+    <div class="academy-filter" role="group" :aria-label="t('Filter modules by exam tier')">
       <button
         v-for="f in filters"
         :key="f.id"
@@ -141,16 +148,16 @@ function cta(mod: AcademyModule) {
         :aria-pressed="activeLevel === f.id"
         @click="setLevel(f.id)"
       >
-        {{ f.label }} <span class="academy-filter-count">{{ f.count }}</span>
+        {{ t(f.label) }} <span class="academy-filter-count">{{ f.count }}</span>
       </button>
     </div>
-    <p class="academy-result-count" role="status">{{ visible.length }} {{ visible.length === 1 ? 'module' : 'modules' }}</p>
+    <p class="academy-result-count" role="status">{{ visible.length }} {{ t(visible.length === 1 ? 'module' : 'modules') }}</p>
 
     <section v-for="band in bands" :key="band.id" class="academy-band" :aria-labelledby="`academy-${band.id}`">
-      <p class="academy-band-label">{{ band.label }}</p>
-      <h2 :id="`academy-${band.id}`" class="academy-band-title">{{ band.title }}</h2>
-      <p class="academy-band-note">{{ band.note }}</p>
-      <p v-if="band.id === 'decks'" class="academy-rotation-note">Slide decks open sideways on portrait phones.</p>
+      <p class="academy-band-label">{{ t(band.label) }}</p>
+      <h2 :id="`academy-${band.id}`" class="academy-band-title">{{ t(band.title) }}</h2>
+      <p class="academy-band-note">{{ t(band.note) }}</p>
+      <p v-if="band.id === 'decks'" class="academy-rotation-note">{{ t("Slide decks open sideways on portrait phones.") }}</p>
       <div class="academy-grid" :class="`academy-${band.id}`">
         <a
           v-for="mod in band.items"
@@ -158,7 +165,7 @@ function cta(mod: AcademyModule) {
           class="academy-card"
           :class="`academy-card-${mod.kind}`"
           :style="{ '--card-accent': accentVar(mod) }"
-          :href="withBase(mod.href)"
+          :href="withBase(mod.href) + '?lang=' + props.language"
           target="_self"
           :aria-labelledby="`academy-title-${mod.id}`"
         >
@@ -177,22 +184,22 @@ function cta(mod: AcademyModule) {
             decoding="async"
           />
           <div class="academy-card-body">
-            <h3 :id="`academy-title-${mod.id}`">{{ mod.title }}</h3>
-            <p v-if="mod.kind === 'deck'" class="academy-tagline">{{ mod.tagline }}</p>
+            <h3 :id="`academy-title-${mod.id}`">{{ t(mod.title) }}</h3>
+            <p v-if="mod.kind === 'deck'" class="academy-tagline">{{ t(mod.tagline) }}</p>
             <div class="academy-metadata">
               <span>{{ metricsLine(mod) }}</span>
               <span v-if="mod.kind === 'deck'" class="academy-levels">{{ mod.level.map((level) => levelLabel[level]).join(' / ') }}</span>
-              <span v-else class="academy-progress-feature">Progress tracking</span>
+              <span v-else class="academy-progress-feature">{{ t("Progress tracking") }}</span>
             </div>
           </div>
-          <span class="academy-cta">{{ cta(mod) }} <span aria-hidden="true">→</span></span>
+          <span class="academy-cta">{{ t(cta(mod)) }} <span aria-hidden="true">→</span></span>
         </a>
       </div>
     </section>
 
-    <dl class="academy-stats" aria-label="Full catalogue at a glance">
+    <dl class="academy-stats" :aria-label="t('Full catalogue at a glance')">
       <div v-for="stat in stats" :key="stat.label" class="academy-stat">
-        <dt>{{ stat.label }}</dt>
+        <dt>{{ t(stat.label) }}</dt>
         <dd>{{ stat.value }}</dd>
       </div>
     </dl>
@@ -200,6 +207,8 @@ function cta(mod: AcademyModule) {
 </template>
 
 <style scoped>
+.language-switch { display:flex; gap:16px; padding-block:12px; }
+.language-switch [aria-current] { font-weight:800; text-decoration:underline; }
 .academy-board {
   margin: 24px 0 8px;
 }

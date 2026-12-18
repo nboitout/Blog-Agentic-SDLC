@@ -69,6 +69,7 @@ const frSidebar = {
       text: 'Ressources',
       items: [
         { text: 'Bibliothèque', link: '/fr/resources/' },
+        { text: 'Atelier d’ingénierie du contexte', link: '/fr/interactive/context-engineering-lab/' },
         { text: 'Templates', link: '/fr/resources/templates/' },
         { text: 'Guides', link: '/fr/resources/guides/' },
         { text: 'Auto-évaluation dirigeant', link: '/fr/executive-self-assessment/' },
@@ -108,6 +109,7 @@ const roSidebar = {
       text: 'Resurse',
       items: [
         { text: 'Library', link: '/ro/resources/' },
+        { text: 'Laborator de inginerie a contextului', link: '/ro/interactive/context-engineering-lab/' },
         { text: 'Templates', link: '/ro/resources/templates/' },
         { text: 'Guides', link: '/ro/resources/guides/' },
         { text: 'Autoevaluare executivă', link: '/ro/executive-self-assessment/' },

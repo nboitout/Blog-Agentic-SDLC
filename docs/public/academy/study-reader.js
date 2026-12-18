@@ -3,6 +3,8 @@
 (function () {
   'use strict';
 
+  var lang = document.documentElement.lang;
+  function local(en, fr, ro) { return lang === 'fr' ? fr : lang === 'ro' ? ro : en; }
   var media = window.matchMedia('(max-width: 760px)');
   var domains = Array.from(document.querySelectorAll('.domain')).map(function (section) {
     return {
@@ -25,7 +27,7 @@
   });
   if (!domains.length) return;
   var topics = domains.flatMap(function (domain) { return domain.topics; });
-  var tier = /associate/i.test(document.title) ? 'Associate' : /developer/i.test(document.title) ? 'Developer' : 'Architect';
+  var tier = /associate/i.test(location.pathname) ? 'Associate' : /developer/i.test(location.pathname) ? 'Developer' : 'Architect';
   var lastKey = 'academy-study-reader-last:' + location.pathname;
   var currentTopic = null;
   var route = { kind: 'overview' };
@@ -69,10 +71,10 @@
   var reader = element('main', 'study-reader');
   reader.hidden = true;
   var header = element('nav', 'reader-header');
-  header.setAttribute('aria-label', 'Study map navigation');
-  var academy = element('a', '', '← Academy');
-  academy.href = './';
-  var back = button('← All domains', function () {
+  header.setAttribute('aria-label', local("Study map navigation", "Navigation du plan de révision", "Navigarea planului de studiu"));
+  var academy = element('a', '', local("← Academy", "← Académie", "← Academie"));
+  academy.href = lang === 'en' ? './' : '../' + lang + '/academy/';
+  var back = button(local("← All domains", "← Tous les domaines", "← Toate domeniile"), function () {
     navigate(route.kind === 'topic' ? route.topic.domain : '');
   }, 'reader-back');
   header.append(academy, back);
@@ -84,26 +86,26 @@
   var progressText = element('p', 'reader-progress-text');
   var progress = element('progress', 'reader-progress');
   progress.max = topics.length;
-  progress.setAttribute('aria-label', 'Topics reviewed');
-  var searchLabel = element('label', 'reader-search-label', 'Search all topics');
+  progress.setAttribute('aria-label', local("Topics reviewed", "Sujets révisés", "Subiecte recapitulate"));
+  var searchLabel = element('label', 'reader-search-label', local("Search all topics", "Rechercher dans tous les sujets", "Caută în toate subiectele"));
   var search = element('input', 'reader-search');
   search.id = 'reader-search';
   search.type = 'search';
-  search.placeholder = 'Search topics, tools, or concepts';
+  search.placeholder = local("Search topics, tools, or concepts", "Rechercher un sujet, outil ou concept", "Caută subiecte, instrumente sau concepte");
   searchLabel.htmlFor = search.id;
-  var continueButton = button('Continue reviewing →', function () {
+  var continueButton = button(local("Continue reviewing →", "Poursuivre la révision →", "Continuă recapitularea →"), function () {
     var last;
     try { last = localStorage.getItem(lastKey); } catch (_) {}
     var candidate = topics.find(function (topic) { return topic.code === last && !reviewed(topic); });
     openTopic(candidate || topics.find(function (topic) { return !reviewed(topic); }) || topics[0]);
   }, 'reader-button reader-primary reader-continue');
   var settings = element('details', 'reader-settings');
-  settings.append(element('summary', '', 'About & settings'));
+  settings.append(element('summary', '', local("About & settings", "À propos et paramètres", "Despre și setări")));
   var explanation = document.querySelector('.legend');
   if (explanation) settings.append(element('p', '', explanation.textContent.trim()));
-  settings.append(element('p', '', 'Review marks are saved in this browser. You can mark or unmark any topic.'));
-  settings.append(button('Reset this map’s progress', function () {
-    if (!window.confirm('Reset all review marks for this study map? This cannot be undone.')) return;
+  settings.append(element('p', '', local("Review marks are saved in this browser. You can mark or unmark any topic.", "Votre progression est enregistrée dans ce navigateur. Cochez ou décochez les sujets à votre convenance.", "Progresul este salvat în acest browser. Poți bifa sau debifa orice subiect.")));
+  settings.append(button(local("Reset this map’s progress", "Réinitialiser la progression", "Resetează progresul"), function () {
+    if (!window.confirm(local("Reset all review marks for this study map? This cannot be undone.", "Effacer définitivement toutes les marques de révision de ce plan ?", "Ștergi definitiv toate marcajele de recapitulare din acest plan?"))) return;
     document.getElementById('resetBtn').click();
     updateProgress();
     renderList();
@@ -116,16 +118,16 @@
   var list = element('div', 'reader-list');
   var topicPane = element('div', 'reader-topic');
   var topicActions = element('div', 'reader-topic-actions');
-  var reviewButton = button('Mark as reviewed', function () {
+  var reviewButton = button(local("Mark as reviewed", "Marquer comme révisé", "Marchează ca recapitulat"), function () {
     route.topic.checkbox.click();
     updateProgress();
   }, 'reader-button reader-primary reader-review');
   var pageNav = element('nav', 'reader-topic-nav');
-  pageNav.setAttribute('aria-label', 'Topic navigation');
-  var previous = button('← Previous topic', function () {
+  pageNav.setAttribute('aria-label', local("Topic navigation", "Navigation entre les sujets", "Navigare între subiecte"));
+  var previous = button(local("← Previous topic", "← Sujet précédent", "← Subiectul anterior"), function () {
     openTopic(topics[topics.indexOf(route.topic) - 1]);
   });
-  var next = button('Next topic →', function () {
+  var next = button(local("Next topic →", "Sujet suivant →", "Subiectul următor →"), function () {
     var index = topics.indexOf(route.topic);
     if (index < topics.length - 1) openTopic(topics[index + 1]);
     else navigate('');
@@ -138,12 +140,12 @@
 
   function updateProgress() {
     var total = count(topics);
-    progressText.textContent = total + ' of ' + topics.length + ' topics reviewed';
+    progressText.textContent = total + local(" of ", " sur ", " din ") + topics.length + local(" topics reviewed", " sujets révisés", " subiecte recapitulate");
     progress.value = total;
-    continueButton.textContent = total === topics.length ? 'Review again →' : 'Continue reviewing →';
+    continueButton.textContent = total === topics.length ? local("Review again →", "Réviser à nouveau →", "Reia recapitularea →") : local("Continue reviewing →", "Poursuivre la révision →", "Continuă recapitularea →");
     if (route.kind === 'topic') {
       var done = reviewed(route.topic);
-      reviewButton.textContent = done ? '✓ Reviewed — mark as unreviewed' : 'Mark as reviewed';
+      reviewButton.textContent = done ? local("✓ Reviewed — mark as unreviewed", "✓ Révisé · annuler", "✓ Recapitulat · anulează") : local("Mark as reviewed", "Marquer comme révisé", "Marchează ca recapitulat");
       reviewButton.setAttribute('aria-pressed', String(done));
     }
   }
@@ -168,9 +170,9 @@
     resultStatus.textContent = '';
     if (route.kind === 'topic') return;
     if (route.kind === 'overview') {
-      listHeading.textContent = 'Domains';
+      listHeading.textContent = local("Domains", "Domaines", "Domenii");
       domains.forEach(function (domain) {
-        list.append(row(domain.title, count(domain.topics) + ' / ' + domain.topics.length + ' reviewed', domain.id));
+        list.append(row(domain.title, count(domain.topics) + ' / ' + domain.topics.length + local(" reviewed", " révisés", " recapitulate"), domain.id));
       });
       return;
     }
@@ -179,10 +181,10 @@
       var text = topic.search + ' ' + domainFor(topic).title.toLowerCase();
       return terms.every(function (term) { return text.includes(term); });
     });
-    listHeading.textContent = route.kind === 'search' ? 'Search results' : 'Topics';
-    if (route.kind === 'search') resultStatus.textContent = matches.length ? matches.length + ' matching topics' : 'No matching topics. Try another word or clear the search.';
+    listHeading.textContent = route.kind === 'search' ? local("Search results", "Résultats de recherche", "Rezultatele căutării") : local("Topics", "Sujets", "Subiecte");
+    if (route.kind === 'search') resultStatus.textContent = matches.length ? matches.length + local(" matching topics", " sujets trouvés", " subiecte găsite") : local("No matching topics. Try another word or clear the search.", "Aucun résultat. Essayez un autre mot ou effacez la recherche.", "Niciun rezultat. Încearcă alt cuvânt sau golește câmpul de căutare.");
     matches.forEach(function (topic) {
-      var detail = (reviewed(topic) ? '✓ Reviewed' : 'Not reviewed') + (route.kind === 'search' ? ' · ' + domainFor(topic).title : '');
+      var detail = (reviewed(topic) ? local("✓ Reviewed", "✓ Révisé", "✓ Recapitulat") : local("Not reviewed", "À réviser", "De recapitulat")) + (route.kind === 'search' ? ' · ' + domainFor(topic).title : '');
       list.append(row(topic.code + ' · ' + topic.title, detail, 's-' + topic.code, reviewed(topic)));
     });
   }
@@ -193,21 +195,21 @@
     var isTopic = route.kind === 'topic';
     var isOverview = route.kind === 'overview' || route.kind === 'search';
     back.hidden = route.kind === 'overview';
-    back.textContent = isTopic ? '← ' + domainFor(route.topic).title : '← All domains';
+    back.textContent = isTopic ? '← ' + domainFor(route.topic).title : local("← All domains", "← Tous les domaines", "← Toate domeniile");
     overview.hidden = !isOverview;
     listHeading.hidden = isTopic;
     list.hidden = isTopic;
     resultStatus.hidden = isTopic;
     topicPane.hidden = !isTopic;
     topicActions.hidden = !isTopic;
-    title.textContent = isTopic ? route.topic.title : route.kind === 'domain' ? route.domain.title : tier + ' study map';
-    subtitle.textContent = isTopic ? route.topic.code + ' · ' + domainFor(route.topic).title : route.kind === 'domain' ? route.domain.description : domains.length + ' domains · Review one topic at a time';
+    title.textContent = isTopic ? route.topic.title : route.kind === 'domain' ? route.domain.title : tier + local(" study map", " · Plan de révision", " · Plan de studiu");
+    subtitle.textContent = isTopic ? route.topic.code + ' · ' + domainFor(route.topic).title : route.kind === 'domain' ? route.domain.description : domains.length + local(" domains · Review one topic at a time", " domaines · Révisez un sujet à la fois", " domenii · Recapitulează câte un subiect");
     search.value = route.kind === 'search' ? route.query : '';
     if (isTopic) {
       currentTopic = route.topic;
       topicPane.append(currentTopic.sheet);
       previous.disabled = topics.indexOf(currentTopic) === 0;
-      next.textContent = topics.indexOf(currentTopic) === topics.length - 1 ? 'Back to overview →' : 'Next topic →';
+      next.textContent = topics.indexOf(currentTopic) === topics.length - 1 ? local("Back to overview →", "Retour au sommaire →", "Înapoi la cuprins →") : local("Next topic →", "Sujet suivant →", "Subiectul următor →");
       try { localStorage.setItem(lastKey, currentTopic.code); } catch (_) {}
     }
     renderList();

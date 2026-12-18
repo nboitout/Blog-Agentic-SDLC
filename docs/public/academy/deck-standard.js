@@ -184,6 +184,7 @@
       // Only static translations from this repository are inserted as markup.
       else entry.element.innerHTML = value;
     });
+    if (window.translateSlideText) window.translateSlideText(language);
     document.documentElement.lang = language;
     document.title = locale ? locale.title : englishTitle;
     var ui = labels[language];
